@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PrimeTypist — Standalone Desktop Edition</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --border: #334155;
+      --primary: #10b981;
+      --accent: #3b82f6;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; }
+    header { background: #1e293b; border-bottom: 1px solid var(--border); padding: 16px 24px; display: flex; justify-content: space-between; align-items: center; }
+    .brand { font-size: 20px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+    .brand span { color: var(--primary); }
+    .tag { background: rgba(16,185,129,0.15); color: var(--primary); padding: 4px 10px; border-radius: 8px; font-size: 11px; font-weight: bold; }
+    main { max-width: 1000px; margin: 30px auto; padding: 0 20px; width: 100%; flex: 1; }
+    .hero { background: linear-gradient(135deg, #1e293b, #0f172a); border: 1px solid var(--border); border-radius: 20px; padding: 32px; text-align: center; margin-bottom: 24px; }
+    h1 { font-size: 32px; font-weight: 900; margin-bottom: 12px; }
+    p.lead { color: var(--muted); font-size: 15px; max-width: 600px; margin: 0 auto 20px; }
+    .stats-bar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 24px; }
+    .stat-box { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px; text-align: center; }
+    .stat-label { font-size: 11px; text-transform: uppercase; color: var(--muted); font-weight: bold; }
+    .stat-val { font-size: 28px; font-weight: 900; color: var(--primary); margin-top: 4px; font-family: monospace; }
+    .drill-area { background: var(--card); border: 2px solid var(--border); border-radius: 20px; padding: 24px; margin-bottom: 24px; }
+    .target-text { font-family: monospace; font-size: 22px; line-height: 1.6; min-height: 90px; color: #cbd5e1; white-space: pre-wrap; word-break: break-all; margin-bottom: 16px; }
+    .target-text span.correct { color: #34d399; }
+    .target-text span.incorrect { background: #ef4444; color: white; border-radius: 2px; }
+    .target-text span.current { border-bottom: 3px solid var(--primary); color: #60a5fa; }
+    .input-box { width: 100%; background: #0f172a; border: 2px solid var(--border); border-radius: 12px; padding: 14px 18px; font-family: monospace; font-size: 18px; color: white; outline: none; }
+    .input-box:focus { border-color: var(--primary); }
+    .switch-row { display: flex; gap: 8px; justify-content: center; margin-bottom: 20px; flex-wrap: wrap; }
+    .switch-btn { background: #334155; border: none; color: white; padding: 8px 14px; border-radius: 8px; font-size: 12px; font-weight: bold; cursor: pointer; }
+    .switch-btn.active { background: var(--primary); }
+    .lessons-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; margin-top: 20px; }
+    .lesson-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px; cursor: pointer; transition: 0.2s; }
+    .lesson-card:hover { border-color: var(--primary); transform: translateY(-2px); }
+    .lesson-title { font-weight: bold; font-size: 13px; margin-bottom: 4px; }
+    .lesson-desc { font-size: 11px; color: var(--muted); }
+    footer { text-align: center; padding: 20px; color: var(--muted); font-size: 12px; border-top: 1px solid var(--border); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">Prime<span>Typist</span> <span class="tag">Offline Desktop Master</span></div>
+    <div style="font-size: 12px; color: #94a3b8;">All 20 Lessons Unlocked · Web Audio Synthesizer</div>
+  </header>
+
+  <main>
+    <div class="hero">
+      <h1>Desktop Touch Typing Master</h1>
+      <p class="lead">100% self-contained offline application. Practice 10-finger typing with synthesized mechanical switch feedback and live WPM tracking.</p>
+      
+      <div class="switch-row">
+        <span style="font-size: 12px; color: #94a3b8; align-self: center;">Switch Audio:</span>
+        <button class="switch-btn active" onclick="setSound('blue')">Cherry Blue (Clicky)</button>
+        <button class="switch-btn" onclick="setSound('brown')">Cherry Brown (Tactile)</button>
+        <button class="switch-btn" onclick="setSound('silent')">Silent Linear</button>
+        <button class="switch-btn" onclick="setSound('thock')">Thocky Panda</button>
+        <button class="switch-btn" onclick="setSound('mute')">Mute</button>
+      </div>
+
+      <div class="stats-bar">
+        <div class="stat-box">
+          <div class="stat-label">Typing Speed</div>
+          <div class="stat-val" id="wpm-val">0 <span style="font-size: 14px;">WPM</span></div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Accuracy</div>
+          <div class="stat-val" id="acc-val">100<span style="font-size: 14px;">%</span></div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Time Remaining</div>
+          <div class="stat-val" id="timer-val">60<span style="font-size: 14px;">s</span></div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Keystrokes</div>
+          <div class="stat-val" id="keys-val">0</div>
+        </div>
+      </div>
+
+      <div class="drill-area">
+        <div class="target-text" id="target-display"></div>
+        <input type="text" id="typing-input" class="input-box" placeholder="Start typing here to begin countdown..." autocomplete="off" autofocus />
+      </div>
+
+      <div style="text-align: left; margin-top: 30px;">
+        <h3 style="font-size: 16px; font-weight: bold; margin-bottom: 12px;">Select Practice Lesson (All 20 Unlocked):</h3>
+        <div class="lessons-grid" id="lessons-container"></div>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    PrimeTypist Desktop Suite · Connect online anytime at <a href="https://ais-pre-px3g2o2qh2jdjojczymtle-453909474703.asia-southeast1.run.app" target="_blank" rel="noopener noreferrer" style="color: #38bdf8;">https://ais-pre-px3g2o2qh2jdjojczymtle-453909474703.asia-southeast1.run.app</a> for Multiplayer Rooms &amp; Typing Practice.
+  </footer>
+
+  <script>
+    const LESSONS = [
+      { id: 1, title: "1. Home Row Keys (ASDF JKL;)", text: "asdf jkl; asdf jkl; a s d f j k l ; dad sad fad lad ask fall salad flask" },
+      { id: 2, title: "2. Extended Home (E & I)", text: "ed ik ed ik die see lie kid side fake like life file fail sail safe silk self feed seek" },
+      { id: 3, title: "3. Top Row Letters (R & U)", text: "red fur run rug dry rude rust pure sure rare cure fur rider ruler reader risk raid" },
+      { id: 4, title: "4. Top Row (T & Y)", text: "the they that this tray year city stay play type task text taste title treaty yield youth" },
+      { id: 5, title: "5. Top Row (Q, W, O, P)", text: "quick word power quiet paper quote world write prior power proud prowl swoop point post" },
+      { id: 6, title: "6. Bottom Row (V & M)", text: "move view vamp memo vim make form farm mask firm fame move milk vim viper vim" },
+      { id: 7, title: "7. Bottom Row (B & N)", text: "bank bone bond barn bent burn bend born bran bean blend bran bane bird norm burn" },
+      { id: 8, title: "8. Bottom Row (C & ,)", text: "cat, car, cap, cup, clip, crop, camp, calm, cure, clue, call, cool, code, core, cite," },
+      { id: 9, title: "9. Bottom Row (X & .)", text: "next. apex. text. exam. exit. axis. max. fix. six. flex. tax. box. wax. crux. hoax." },
+      { id: 10, title: "10. Bottom Row (Z & /)", text: "zone/zero/zeal/zinc/zoom/maze/gaze/haze/lazy/crazy/freeze/breeze/blaze/prize/size" },
+      { id: 11, title: "11. Left Shift Capitalization", text: "Paris Rome Berlin Tokyo Sydney Cairo Toronto Madrid London Seoul Dublin Delhi" },
+      { id: 12, title: "12. Right Shift Capitalization", text: "Alpha Beta Gamma Delta Omega Sigma Echo Victor Zulu Quebec Yankee Tango" },
+      { id: 13, title: "13. Numbers 1, 2, 3, 4, 5", text: "123 451 234 512 345 152 431 524 315 241 532 143 254 312 453" },
+      { id: 14, title: "14. Numbers 6, 7, 8, 9, 0", text: "678 906 789 067 890 607 986 079 860 798 609 786 908 679 807" },
+      { id: 15, title: "15. Punctuation & Quotes", text: ""Typing with precision," said the mentor, 'brings unmatched velocity and calm focus.'" },
+      { id: 16, title: "16. Common Symbols (!@#$%^&*)", text: "User #104 @portal (100% verified) & $450/week yield! [priority: high * urgent]" },
+      { id: 17, title: "17. Code Syntax & Brackets", text: "const formatWpm = (chars, sec) => Math.round((chars / 5) / (sec / 60));" },
+      { id: 18, title: "18. High-Frequency Prose", text: "Constant discipline and consistent daily typing drills forge effortless touch-typing mastery." },
+      { id: 19, title: "19. Advanced Velocity Sprint", text: "Excellence is never an accident; it is the natural culmination of deliberate high-speed practice." },
+      { id: 20, title: "20. Grandmaster 90+ WPM Mastery", text: "The swift mechanical keystroke rings through the hall as fingers glide across the illuminated keys." }
+    ];
+
+    let currentLesson = LESSONS[0];
+    let soundProfile = 'blue';
+    let audioCtx = null;
+    let startTime = null;
+    let timerInterval = null;
+    let totalKeys = 0;
+    let totalErrors = 0;
+
+    function initAudio() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    function playSwitchSound(isSpace) {
+      if (soundProfile === 'mute') return;
+      initAudio();
+      if (!audioCtx) return;
+      try {
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        if (soundProfile === 'blue') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(isSpace ? 480 : 720, now);
+          osc.frequency.exponentialRampToValueAtTime(140, now + 0.04);
+          gain.gain.setValueAtTime(0.25, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
+          osc.start(now);
+          osc.stop(now + 0.04);
+        } else if (soundProfile === 'thock') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(isSpace ? 180 : 260, now);
+          osc.frequency.exponentialRampToValueAtTime(60, now + 0.07);
+          gain.gain.setValueAtTime(0.35, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+          osc.start(now);
+          osc.stop(now + 0.07);
+        } else {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(isSpace ? 280 : 380, now);
+          gain.gain.setValueAtTime(0.15, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.03);
+          osc.start(now);
+          osc.stop(now + 0.03);
+        }
+      } catch (e) {}
+    }
+
+    function setSound(mode) {
+      soundProfile = mode;
+      document.querySelectorAll('.switch-btn').forEach(btn => btn.classList.remove('active'));
+      event.target.classList.add('active');
+      playSwitchSound(false);
+    }
+
+    function renderDisplay(typed) {
+      const target = currentLesson.text;
+      let html = '';
+      for (let i = 0; i < target.length; i++) {
+        if (i < typed.length) {
+          if (typed[i] === target[i]) {
+            html += '<span class="correct">' + escapeHtml(target[i]) + '</span>';
+          } else {
+            html += '<span class="incorrect">' + escapeHtml(target[i]) + '</span>';
+          }
+        } else if (i === typed.length) {
+          html += '<span class="current">' + escapeHtml(target[i]) + '</span>';
+        } else {
+          html += '<span>' + escapeHtml(target[i]) + '</span>';
+        }
+      }
+      document.getElementById('target-display').innerHTML = html;
+    }
+
+    function escapeHtml(c) {
+      if (c === '&') return '&amp;';
+      if (c === '<') return '&lt;';
+      if (c === '>') return '&gt;';
+      return c;
+    }
+
+    function startTimer() {
+      if (startTime) return;
+      startTime = Date.now();
+      let timeLeft = 60;
+      timerInterval = setInterval(() => {
+        timeLeft--;
+        document.getElementById('timer-val').innerHTML = timeLeft + '<span style="font-size: 14px;">s</span>';
+        if (timeLeft <= 0) {
+          clearInterval(timerInterval);
+          document.getElementById('typing-input').disabled = true;
+          alert('Test Complete! Final Speed: ' + document.getElementById('wpm-val').innerText);
+        }
+      }, 1000);
+    }
+
+    const inputEl = document.getElementById('typing-input');
+    inputEl.addEventListener('input', (e) => {
+      startTimer();
+      const val = e.target.value;
+      totalKeys++;
+      document.getElementById('keys-val').innerText = totalKeys;
+
+      const lastChar = val.slice(-1);
+      playSwitchSound(lastChar === ' ');
+
+      renderDisplay(val);
+
+      // Calculate WPM & Accuracy
+      const elapsedSec = Math.max(1, (Date.now() - startTime) / 1000);
+      let correctChars = 0;
+      for (let i = 0; i < val.length; i++) {
+        if (val[i] === currentLesson.text[i]) correctChars++;
+        else totalErrors++;
+      }
+      const wpm = Math.round((correctChars / 5) / (elapsedSec / 60));
+      const acc = val.length > 0 ? Math.max(0, Math.round((correctChars / val.length) * 100)) : 100;
+
+      document.getElementById('wpm-val').innerHTML = wpm + ' <span style="font-size: 14px;">WPM</span>';
+      document.getElementById('acc-val').innerHTML = acc + '<span style="font-size: 14px;">%</span>';
+
+      if (val === currentLesson.text) {
+        clearInterval(timerInterval);
+        alert('Lesson Finished! WPM: ' + wpm + ' | Accuracy: ' + acc + '%');
+      }
+    });
+
+    function selectLesson(idx) {
+      currentLesson = LESSONS[idx];
+      inputEl.value = '';
+      inputEl.disabled = false;
+      inputEl.focus();
+      startTime = null;
+      if (timerInterval) clearInterval(timerInterval);
+      document.getElementById('timer-val').innerHTML = '60<span style="font-size: 14px;">s</span>';
+      renderDisplay('');
+    }
+
+    const lessonsContainer = document.getElementById('lessons-container');
+    LESSONS.forEach((les, idx) => {
+      const card = document.createElement('div');
+      card.className = 'lesson-card';
+      card.innerHTML = '<div class="lesson-title">' + les.title + '</div><div class="lesson-desc">' + les.text.slice(0, 45) + '...</div>';
+      card.onclick = () => selectLesson(idx);
+      lessonsContainer.appendChild(card);
+    });
+
+    renderDisplay('');
+  </script>
+</body>
+</html>

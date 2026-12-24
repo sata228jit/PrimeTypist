@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#10b981" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="PrimeTypist" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
+    <link rel="manifest" href="/manifest.json" />
+    <title>PrimeTypist — Master Touch Typing &amp; 10 Crore Grammar Words.</title>
+    <meta name="description" content="Improve Your Skills. Master Touch Typing with PrimeTypist. 20 English lessons, 10 Crore grammar-aware word engine, timed tests, multiplayer typing rooms, 32 keyboard games, and personal Typing Certificates." />
+    <meta property="og:title" content="PrimeTypist — Master Touch Typing &amp; 10 Crore Grammar Words." />
+    <meta property="og:description" content="Improve Your Skills. Master Touch Typing with PrimeTypist. 20 English lessons, 10 Crore grammar-aware word engine, timed tests, multiplayer typing rooms, 32 keyboard games, and personal Typing Certificates." />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <meta name="3f1a6f14ed8fb5cb00eb35860c24c95ff3d485a7" content="3f1a6f14ed8fb5cb00eb35860c24c95ff3d485a7" />
+    <meta name="referrer" content="no-referrer-when-downgrade" />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script>
+      // Suppress Vite HMR websocket connection error warnings in preview environment
+      window.addEventListener('error', function(e) {
+        if (e.message && e.message.includes('WebSocket')) {
+          e.preventDefault();
+          return true;
+        }
+      });
+      window.addEventListener('unhandledrejection', function(e) {
+        if (e.reason && e.reason.message && e.reason.message.includes('WebSocket')) {
+          e.preventDefault();
+        }
+      });
+    </script>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
+

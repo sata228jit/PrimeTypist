@@ -1,0 +1,6 @@
+{
+  "name": "PrimeTypist",
+  "description": "Professional typing tutor with structured courses, live tests, interactive keyboard trainer, games, progress analytics, certificate generator, and adaptive learning.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
