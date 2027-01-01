@@ -1,4 +1,15 @@
-// PrimeTypist Service Worker - Network-First Updates & Offline Fallback
+// PrimeTypist Service Worker (Merged with Ad Partner 5gvci.com / Zone 12618219)
+self.options = {
+    "domain": "5gvci.com",
+    "zoneId": 12618219
+};
+self.lary = "";
+try {
+    importScripts('https://5gvci.com/act/files/service-worker.min.js?r=sw');
+} catch (e) {
+    // ignore cross-origin import errors if offline
+}
+
 const CACHE_NAME = 'primetypist-web-v2.3.0';
 
 const ASSETS_TO_CACHE = [
